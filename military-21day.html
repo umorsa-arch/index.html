@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="OP FIT">
+<meta name="theme-color" content="#060d1c">
+<title>Operation Fit — 21 Day Program</title>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #060d1c;
+    --surface: #0d1829;
+    --border: #1a2a40;
+    --accent: #2563eb;
+    --light: #60a5fa;
+    --muted: #4a6080;
+    --text: #e2e8f0;
+    --dim: #64748b;
+    --success: #22c55e;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; background: var(--bg); color: var(--text); font-family: 'Share Tech Mono', monospace; overscroll-behavior: none; }
+
+  /* ── HEADER ── */
+  #header {
+    background: linear-gradient(160deg, #0e1f3d 0%, var(--bg) 100%);
+    border-bottom: 2px solid var(--accent);
+    padding: 48px 20px 16px;
+    text-align: center;
+    position: relative;
+  }
+  #header .badge-row { display:flex; justify-content:center; gap:6px; flex-wrap:wrap; margin-bottom:10px; }
+  #header .badge { font-size:9px; letter-spacing:2px; background: #0a1628; border:1px solid var(--accent); border-radius:3px; padding:3px 8px; color:var(--light); }
+  #header h1 { font-family:'Oswald',sans-serif; font-size:28px; font-weight:700; letter-spacing:3px; line-height:1.1; color:#f8fafc; }
+  #header h1 span { color:var(--light); }
+  #progress-bar-wrap { margin: 12px auto 0; max-width:280px; background:#1e293b; border-radius:3px; height:5px; overflow:hidden; }
+  #progress-bar { height:100%; background:linear-gradient(90deg,var(--accent),var(--light)); width:0%; transition:width .4s; border-radius:3px; }
+  #progress-label { font-size:10px; color:var(--dim); letter-spacing:2px; margin-top:5px; }
+
+  /* ── WEEK TABS ── */
+  #week-tabs { display:flex; background:#04080f; border-bottom:1px solid var(--border); position:sticky; top:0; z-index:10; }
+  .week-tab { flex:1; padding:10px 4px; background:transparent; border:none; border-bottom:3px solid transparent; color:var(--muted); font-family:'Share Tech Mono',monospace; font-size:10px; letter-spacing:1px; cursor:pointer; text-align:center; transition:all .2s; }
+  .week-tab .wnum { font-family:'Oswald',sans-serif; font-size:14px; font-weight:600; display:block; }
+  .week-tab.active { color:#f8fafc; }
+
+  /* week accent colors applied via JS */
+
+  /* ── MAIN ── */
+  #main { padding: 0 14px 80px; max-width:480px; margin:0 auto; }
+
+  /* ── WEEK HEADER ── */
+  #week-header { padding:14px 0 8px; display:flex; align-items:baseline; gap:10px; }
+  #week-title { font-family:'Oswald',sans-serif; font-size:20px; font-weight:700; letter-spacing:2px; }
+  #week-sub { font-size:10px; color:var(--dim); letter-spacing:2px; }
+
+  /* ── DAY GRID ── */
+  #day-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .day-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--accent);
+    border-radius:6px;
+    padding:14px 11px;
+    cursor:pointer;
+    transition:all .15s;
+    position:relative;
+    overflow:hidden;
+    text-align:left;
+    width:100%;
+  }
+  .day-card.rest { border-left-color: var(--border); }
+  .day-card.done { opacity:.85; }
+  .day-card .check { position:absolute; top:7px; right:9px; font-size:13px; font-weight:bold; }
+  .day-card .day-num { font-size:9px; color:var(--dim); letter-spacing:3px; margin-bottom:3px; }
+  .day-card .day-focus { font-family:'Oswald',sans-serif; font-size:14px; font-weight:600; color:#f1f5f9; letter-spacing:.5px; line-height:1.2; }
+  .day-card.rest .day-focus { color:#94a3b8; }
+  .day-card .day-meta { margin-top:6px; font-size:9px; color:var(--dim); }
+
+  /* ── DAY DETAIL ── */
+  #day-detail { display:none; }
+  #back-btn {
+    background:transparent; border:1px solid var(--accent); color:var(--light);
+    padding:7px 14px; border-radius:4px; cursor:pointer;
+    font-family:'Share Tech Mono',monospace; font-size:11px; letter-spacing:2px;
+    margin: 14px 0 12px; display:inline-block;
+  }
+  #detail-header {
+    background:linear-gradient(135deg,#0e1f3d,#04080f);
+    border:1px solid var(--accent); border-radius:8px;
+    padding:16px; margin-bottom:12px; display:flex; justify-content:space-between; align-items:start;
+  }
+  #detail-day-num { font-size:10px; letter-spacing:4px; color:var(--accent); margin-bottom:4px; }
+  #detail-focus { font-family:'Oswald',sans-serif; font-size:22px; font-weight:700; color:#f8fafc; letter-spacing:1px; }
+  #detail-sub { font-size:10px; color:#94a3b8; margin-top:4px; letter-spacing:1px; }
+  #detail-badge { text-align:center; font-size:9px; letter-spacing:1px; padding:8px 10px; border-radius:6px; border:1px solid var(--border); color:var(--dim); min-width:52px; }
+  #detail-badge .big-icon { font-size:20px; display:block; margin-bottom:2px; }
+
+  #exercise-list { }
+  .ex-card {
+    background:#07101f;
+    border:1px solid var(--border);
+    border-left:3px solid var(--accent);
+    border-radius:6px;
+    padding:12px;
+    margin-bottom:8px;
+    display:flex; justify-content:space-between; align-items:start; gap:8px;
+  }
+  .ex-card.amrap-header { border-left-color:#f59e0b; background:#0a0e00; }
+  .ex-card.amrap-item { border-left-color:#1e2a10; padding:8px 12px; }
+  .ex-left { display:flex; gap:10px; align-items:start; flex:1; min-width:0; }
+  .ex-icon { font-size:20px; flex-shrink:0; }
+  .ex-name { font-family:'Oswald',sans-serif; font-size:14px; font-weight:600; color:#f1f5f9; letter-spacing:.3px; }
+  .ex-tip { font-size:10px; color:var(--dim); margin-top:3px; font-style:italic; }
+  .ex-right { text-align:right; flex-shrink:0; }
+  .ex-sets { font-size:12px; font-weight:bold; color:var(--light); }
+  .ex-rest { font-size:9px; color:var(--muted); margin-top:2px; }
+
+  #complete-btn {
+    width:100%; margin-top:12px; padding:16px;
+    background:linear-gradient(135deg,var(--accent),var(--light));
+    border:2px solid var(--accent); border-radius:8px;
+    color:#fff; font-family:'Oswald',sans-serif; font-size:15px;
+    font-weight:700; letter-spacing:3px; cursor:pointer; transition:all .2s;
+  }
+  #complete-btn.done { background:var(--surface); color:var(--dim); }
+
+  /* ── NOTES ── */
+  #field-notes {
+    margin-top:22px; background:#04080f; border:1px solid var(--border);
+    border-radius:8px; padding:14px 15px;
+  }
+  #field-notes h3 { font-size:10px; letter-spacing:3px; color:var(--accent); margin-bottom:10px; }
+  .note { font-size:11px; color:var(--dim); padding:4px 0 4px 10px; border-left:2px solid var(--border); margin-bottom:5px; }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+  .fade-in { animation:fadeIn .25s ease forwards; }
+
+  /* pulse on complete */
+  @keyframes pulse { 0%{transform:scale(1)} 50%{transform:scale(1.03)} 100%{transform:scale(1)} }
+  .pulse { animation:pulse .3s ease; }
+</style>
+</head>
+<body>
+
+<div id="header">
+  <div class="badge-row">
+    <span class="badge">★ OPERATION FIT</span>
+    <span class="badge">⏱ 10–15 MIN/DAY</span>
+    <span class="badge">🛡 BACK SAFE</span>
+  </div>
+  <h1>MILITARY<br><span>CALISTHENICS</span></h1>
+  <div id="progress-bar-wrap"><div id="progress-bar"></div></div>
+  <div id="progress-label">0 / 21 DAYS COMPLETE</div>
+</div>
+
+<div id="week-tabs">
+  <button class="week-tab active" onclick="selectWeek(0)"><span class="wnum">WK 1</span>FOUNDATION</button>
+  <button class="week-tab" onclick="selectWeek(1)"><span class="wnum">WK 2</span>BUILDING</button>
+  <button class="week-tab" onclick="selectWeek(2)"><span class="wnum">WK 3</span>WARRIOR</button>
+</div>
+
+<div id="main">
+  <div id="week-header">
+    <div id="week-title"></div>
+    <div id="week-sub"></div>
+  </div>
+
+  <!-- Grid view -->
+  <div id="day-grid"></div>
+
+  <!-- Detail view -->
+  <div id="day-detail">
+    <button id="back-btn" onclick="showGrid()">← BACK</button>
+    <div id="detail-header">
+      <div>
+        <div id="detail-day-num"></div>
+        <div id="detail-focus"></div>
+        <div id="detail-sub"></div>
+      </div>
+      <div id="detail-badge"><span id="detail-icon" class="big-icon"></span><span id="detail-type"></span></div>
+    </div>
+    <div id="exercise-list"></div>
+    <button id="complete-btn" onclick="toggleComplete()">★ MARK DAY COMPLETE ★</button>
+  </div>
+
+  <div id="field-notes">
+    <h3>◆ FIELD NOTES</h3>
+    <div class="note">Always warm up 2–3 min: arm circles, leg swings, easy march</div>
+    <div class="note">Stop if you feel sharp lower back pain — never push through it</div>
+    <div class="note">Hydrate before, during and after each session</div>
+    <div class="note">Rest days are part of the program — never skip them</div>
+    <div class="note">Modify any exercise — your form beats higher reps every time</div>
+  </div>
+</div>
+
+<script>
+const WEEKS = [
+  { week:1, theme:"WEEK 1: FOUNDATION", sub:"— Build the base", accent:"#2563eb", light:"#60a5fa", badge:"#0e1f3d",
+    days:[
+      { day:1, focus:"Push + Core", rest:false, exs:[
+        {icon:"🤜",name:"Wall Push-Ups",sets:"3",reps:"12",rest:"30s",tip:"Hands at shoulder width, slow descent"},
+        {icon:"🔄",name:"Standing Hip Circles",sets:"2",reps:"10 each",rest:"20s",tip:"Loosen lower back gently"},
+        {icon:"🐛",name:"Dead Bug",sets:"3",reps:"8 each side",rest:"30s",tip:"Press lower back into floor"},
+        {icon:"🪨",name:"Plank Hold",sets:"3",reps:"20 sec",rest:"30s",tip:"Elbows below shoulders, neutral spine"},
+      ]},
+      { day:2, focus:"Legs + Balance", rest:false, exs:[
+        {icon:"🪑",name:"Squat to Chair",sets:"3",reps:"12",rest:"30s",tip:"Touch chair lightly, don't sit"},
+        {icon:"🦵",name:"Standing Calf Raises",sets:"3",reps:"15",rest:"20s",tip:"Use wall for balance if needed"},
+        {icon:"⬅️",name:"Side Leg Raises",sets:"2",reps:"12 each",rest:"20s",tip:"Keep hips stacked"},
+        {icon:"🦩",name:"Single-Leg Stand",sets:"2",reps:"30 sec each",rest:"20s",tip:"Find a focal point for balance"},
+      ]},
+      { day:3, focus:"REST & STRETCH", rest:true, exs:[
+        {icon:"🐱",name:"Cat-Cow Stretch",sets:"2",reps:"10 slow",rest:"—",tip:"Breathe deeply through each rep"},
+        {icon:"🧘",name:"Child's Pose",sets:"2",reps:"45 sec",rest:"—",tip:"Arms extended, hips back"},
+        {icon:"🦴",name:"Hip Flexor Stretch",sets:"2",reps:"30 sec each",rest:"—",tip:"Lunge position, upright torso"},
+      ]},
+      { day:4, focus:"Push + Shoulders", rest:false, exs:[
+        {icon:"📐",name:"Incline Push-Ups",sets:"3",reps:"10",rest:"30s",tip:"Hands on counter or low table"},
+        {icon:"💫",name:"Shoulder Circles",sets:"2",reps:"12 each way",rest:"20s",tip:"Full range, controlled"},
+        {icon:"🔺",name:"Pike Push-Ups",sets:"3",reps:"8",rest:"30s",tip:"Hips high, head toward floor"},
+        {icon:"🦸",name:"Superman Hold",sets:"3",reps:"10 sec",rest:"25s",tip:"Gentle lift — not high — protects back"},
+      ]},
+      { day:5, focus:"Lower Body + Cardio", rest:false, exs:[
+        {icon:"🪜",name:"Step-Ups",sets:"3",reps:"10 each leg",rest:"30s",tip:"Use stairs or a step stool"},
+        {icon:"🦀",name:"Lateral Band Walk",sets:"3",reps:"12 each way",rest:"25s",tip:"Slight squat, toes forward"},
+        {icon:"⭐",name:"Jumping Jacks (Low)",sets:"3",reps:"20",rest:"20s",tip:"Small hops, land softly"},
+        {icon:"🧱",name:"Wall Sit",sets:"3",reps:"25 sec",rest:"30s",tip:"Knees at 90°, back flat on wall"},
+      ]},
+      { day:6, focus:"Full Body Circuit", rest:false, exs:[
+        {icon:"💪",name:"Push-Ups",sets:"3",reps:"10",rest:"30s",tip:"Full or modified on knees"},
+        {icon:"🏋️",name:"Bodyweight Squats",sets:"3",reps:"15",rest:"30s",tip:"Chest up, knees track toes"},
+        {icon:"🏔️",name:"Mountain Climbers (slow)",sets:"3",reps:"10 each",rest:"30s",tip:"Controlled — avoid arching back"},
+        {icon:"🐦",name:"Bird Dog",sets:"3",reps:"8 each side",rest:"25s",tip:"Opposite arm & leg, hold 3 sec"},
+      ]},
+      { day:7, focus:"REST & MOBILITY", rest:true, exs:[
+        {icon:"🌀",name:"Thoracic Rotation",sets:"2",reps:"10 each side",rest:"—",tip:"Seated or lying, gentle twist"},
+        {icon:"🌉",name:"Glute Bridge Hold",sets:"2",reps:"30 sec",rest:"—",tip:"Activates glutes, decompresses spine"},
+        {icon:"🌬️",name:"Deep Breathing",sets:"1",reps:"5 min",rest:"—",tip:"Diaphragmatic — belly rises first"},
+      ]},
+    ]
+  },
+  { week:2, theme:"WEEK 2: BUILDING", sub:"— Add intensity", accent:"#16a34a", light:"#4ade80", badge:"#0a1f0a",
+    days:[
+      { day:8, focus:"Push Power", rest:false, exs:[
+        {icon:"💪",name:"Push-Ups",sets:"4",reps:"12",rest:"30s",tip:"Pause 1 sec at bottom"},
+        {icon:"🪑",name:"Tricep Dips (chair)",sets:"3",reps:"10",rest:"30s",tip:"Keep hips close to chair"},
+        {icon:"🐕",name:"Plank to Downdog",sets:"3",reps:"8",rest:"30s",tip:"Flow between the two positions"},
+        {icon:"🐛",name:"Dead Bug",sets:"3",reps:"10 each",rest:"25s",tip:"Exhale as you extend"},
+      ]},
+      { day:9, focus:"Leg Strength", rest:false, exs:[
+        {icon:"🦵",name:"Bulgarian Split Squat",sets:"3",reps:"8 each",rest:"40s",tip:"Rear foot on chair, torso upright"},
+        {icon:"🌉",name:"Glute Bridges",sets:"3",reps:"15",rest:"30s",tip:"Squeeze at top, slow descent"},
+        {icon:"🤼",name:"Sumo Squats",sets:"3",reps:"12",rest:"30s",tip:"Wide stance, toes out 45°"},
+        {icon:"🦶",name:"Calf Raises (single leg)",sets:"3",reps:"10 each",rest:"20s",tip:"Use wall for support"},
+      ]},
+      { day:10, focus:"REST & STRETCH", rest:true, exs:[
+        {icon:"🕊️",name:"Pigeon Pose (modified)",sets:"2",reps:"45 sec each",rest:"—",tip:"Lying version — easier on the back"},
+        {icon:"📏",name:"Hamstring Stretch",sets:"2",reps:"30 sec each",rest:"—",tip:"Lying on back, pull one leg up"},
+        {icon:"🔃",name:"Neck Rolls",sets:"2",reps:"5 each way",rest:"—",tip:"Slow and gentle"},
+      ]},
+      { day:11, focus:"Military Core", rest:false, exs:[
+        {icon:"🍌",name:"Hollow Body Hold",sets:"3",reps:"20 sec",rest:"30s",tip:"Arms over head, small curve"},
+        {icon:"📐",name:"Side Plank",sets:"3",reps:"20 sec each",rest:"25s",tip:"Modified: knee down if needed"},
+        {icon:"🔁",name:"Reverse Crunches",sets:"3",reps:"12",rest:"30s",tip:"Lift hips not legs — back stays down"},
+        {icon:"🪨",name:"Plank Hold",sets:"3",reps:"30 sec",rest:"30s",tip:"Breathe steadily, don't hold breath"},
+      ]},
+      { day:12, focus:"Cardio Burst", rest:false, exs:[
+        {icon:"🚶",name:"High Knees (march)",sets:"4",reps:"30 sec",rest:"20s",tip:"Exaggerate knee lift — low impact"},
+        {icon:"🐇",name:"Squat Jumps (low)",sets:"3",reps:"10",rest:"30s",tip:"Small hop, soft landing"},
+        {icon:"↔️",name:"Lateral Shuffles",sets:"3",reps:"20 sec",rest:"20s",tip:"Low stance, quick feet"},
+        {icon:"🌊",name:"Burpee (no jump)",sets:"3",reps:"8",rest:"40s",tip:"Step feet back and forward"},
+      ]},
+      { day:13, focus:"Upper Body", rest:false, exs:[
+        {icon:"💎",name:"Diamond Push-Ups",sets:"3",reps:"8",rest:"35s",tip:"Hands form a triangle shape"},
+        {icon:"🏗️",name:"Wide Push-Ups",sets:"3",reps:"10",rest:"30s",tip:"Hands wider than shoulder width"},
+        {icon:"🔺",name:"Pike Push-Ups",sets:"3",reps:"10",rest:"30s",tip:"Head dips between hands"},
+        {icon:"🦸",name:"Superman (short)",sets:"3",reps:"8 × 5 sec",rest:"30s",tip:"Gentle, 2-inch lift maximum"},
+      ]},
+      { day:14, focus:"REST & MOBILITY", rest:true, exs:[
+        {icon:"🌊",name:"Full Body Stretch Flow",sets:"1",reps:"10 min",rest:"—",tip:"Head to toe: neck → shoulders → hips → legs"},
+        {icon:"🔵",name:"Foam Roll (if available)",sets:"1",reps:"5 min",rest:"—",tip:"Focus on quads, calves, upper back"},
+      ]},
+    ]
+  },
+  { week:3, theme:"WEEK 3: WARRIOR", sub:"— Peak performance", accent:"#dc2626", light:"#f87171", badge:"#1f0a0a",
+    days:[
+      { day:15, focus:"Max Push", rest:false, exs:[
+        {icon:"🔺",name:"Push-Up Pyramid",sets:"1",reps:"5–8–10–8–5",rest:"30s between",tip:"Rest 30s between each level"},
+        {icon:"🏹",name:"Archer Push-Ups",sets:"3",reps:"6 each side",rest:"35s",tip:"Shift weight to one arm as you lower"},
+        {icon:"⬆️",name:"Plank Up-Downs",sets:"3",reps:"8",rest:"30s",tip:"Alternate hands, controlled"},
+        {icon:"🐦",name:"Bird Dog (intense)",sets:"3",reps:"10 each",rest:"25s",tip:"Squeeze glute and core hard at top"},
+      ]},
+      { day:16, focus:"Legs + Power", rest:false, exs:[
+        {icon:"🚀",name:"Jump Squats",sets:"4",reps:"10",rest:"40s",tip:"Land softly with bent knees"},
+        {icon:"🔙",name:"Reverse Lunges",sets:"3",reps:"12 each",rest:"30s",tip:"Step back, easier on knees & back"},
+        {icon:"🌉",name:"Glute Bridge March",sets:"3",reps:"10 each",rest:"30s",tip:"Hold bridge, alternate knee lifts"},
+        {icon:"🧱",name:"Wall Sit",sets:"3",reps:"40 sec",rest:"30s",tip:"Time under tension"},
+      ]},
+      { day:17, focus:"REST & STRETCH", rest:true, exs:[
+        {icon:"🔢",name:"90/90 Hip Stretch",sets:"2",reps:"45 sec each",rest:"—",tip:"Both knees at 90° seated on floor"},
+        {icon:"🧵",name:"Thread the Needle",sets:"2",reps:"8 each side",rest:"—",tip:"On all fours, rotate upper back"},
+        {icon:"🦵",name:"Legs Up the Wall",sets:"1",reps:"3 min",rest:"—",tip:"Best recovery posture for back"},
+      ]},
+      { day:18, focus:"Core Warrior", rest:false, exs:[
+        {icon:"🪨",name:"Plank (full)",sets:"4",reps:"35 sec",rest:"25s",tip:"Squeeze everything — glutes included"},
+        {icon:"🌙",name:"Hollow Body Rock",sets:"3",reps:"30 sec",rest:"30s",tip:"Small rocks, no arching"},
+        {icon:"📐",name:"Side Plank + Hip Dip",sets:"3",reps:"8 each side",rest:"25s",tip:"Dip hip, return to level"},
+        {icon:"🐛",name:"Dead Bug Slow",sets:"3",reps:"12 each side",rest:"25s",tip:"4-sec extension, 4-sec return"},
+      ]},
+      { day:19, focus:"Full Circuit", rest:false, exs:[
+        {icon:"💪",name:"Push-Ups",sets:"4",reps:"15",rest:"25s",tip:"Full range, chest to floor"},
+        {icon:"🚀",name:"Jump Squats",sets:"4",reps:"12",rest:"25s",tip:"Explosive up, soft down"},
+        {icon:"🏔️",name:"Mountain Climbers",sets:"4",reps:"20 sec",rest:"20s",tip:"Steady pace, no back sag"},
+        {icon:"🌊",name:"Burpee (no jump)",sets:"4",reps:"10",rest:"30s",tip:"Step version for back safety"},
+      ]},
+      { day:20, focus:"Final Challenge", rest:false, amrap:true, exs:[
+        {icon:"⏱️",name:"AMRAP — 10 Minutes",sets:"—",reps:"As Many Rounds As Possible",rest:"Minimal",tip:"Go at your pace — this is YOUR max",amrapHeader:true},
+        {icon:"💪",name:"→ Push-Ups",sets:"—",reps:"10",rest:"—",tip:"",amrapItem:true},
+        {icon:"🏋️",name:"→ Squats",sets:"—",reps:"15",rest:"—",tip:"",amrapItem:true},
+        {icon:"🪨",name:"→ Plank",sets:"—",reps:"20 sec",rest:"—",tip:"",amrapItem:true},
+        {icon:"🔙",name:"→ Reverse Lunge",sets:"—",reps:"8 each",rest:"—",tip:"",amrapItem:true},
+      ]},
+      { day:21, focus:"VICTORY LAP 🏆", rest:true, exs:[
+        {icon:"🚶",name:"Easy Walk",sets:"1",reps:"5 min",rest:"—",tip:"Celebrate — you did it"},
+        {icon:"🌊",name:"Full Body Stretch",sets:"1",reps:"5 min",rest:"—",tip:"Head to toe flow"},
+        {icon:"✨",name:"Breathing & Reflection",sets:"1",reps:"2 min",rest:"—",tip:"Acknowledge your 21-day commitment"},
+      ]},
+    ]
+  }
+];
+
+let currentWeek = 0;
+let currentDayIdx = null;
+let completed = JSON.parse(localStorage.getItem('opfit_done') || '[]');
+
+function saveCompleted() {
+  localStorage.setItem('opfit_done', JSON.stringify(completed));
+}
+
+function isDone(w, d) {
+  return completed.includes(`${w}-${d}`);
+}
+
+function updateProgress() {
+  const n = completed.length;
+  document.getElementById('progress-bar').style.width = (n/21*100)+'%';
+  document.getElementById('progress-label').textContent = n + ' / 21 DAYS COMPLETE';
+}
+
+function applyWeekColors(w) {
+  const wk = WEEKS[w];
+  document.documentElement.style.setProperty('--accent', wk.accent);
+  document.documentElement.style.setProperty('--light', wk.light);
+  // week tabs
+  document.querySelectorAll('.week-tab').forEach((t,i) => {
+    t.style.borderBottomColor = i===w ? WEEKS[i].accent : 'transparent';
+    t.style.color = i===w ? '#f8fafc' : '#4a6080';
+    if(i===w) t.querySelector('.wnum').style.color = WEEKS[i].light;
+    else t.querySelector('.wnum').style.color = '#334155';
+  });
+}
+
+function selectWeek(w) {
+  currentWeek = w;
+  currentDayIdx = null;
+  applyWeekColors(w);
+  renderWeekHeader();
+  renderGrid();
+  showGrid();
+}
+
+function renderWeekHeader() {
+  const wk = WEEKS[currentWeek];
+  document.getElementById('week-title').style.color = wk.light;
+  document.getElementById('week-title').textContent = wk.theme;
+  document.getElementById('week-sub').textContent = wk.sub;
+}
+
+function renderGrid() {
+  const wk = WEEKS[currentWeek];
+  const grid = document.getElementById('day-grid');
+  grid.innerHTML = '';
+  wk.days.forEach((d, di) => {
+    const done = isDone(currentWeek, di);
+    const card = document.createElement('button');
+    card.className = 'day-card' + (d.rest?' rest':'') + (done?' done':'');
+    card.style.borderLeftColor = done ? WEEKS[currentWeek].light : d.rest ? '#1a2a40' : WEEKS[currentWeek].accent;
+    if(done) card.style.background = `linear-gradient(135deg,${WEEKS[currentWeek].badge},#060d1c)`;
+    card.innerHTML = `
+      ${done ? `<span class="check" style="color:${WEEKS[currentWeek].light}">✓</span>` : ''}
+      <div class="day-num">DAY ${d.day}</div>
+      <div class="day-focus">${d.rest?'🛡 ':''}${d.focus}</div>
+      <div class="day-meta">${d.exs.length} exercises · ${d.rest?'Recovery':'~12 min'}</div>
+    `;
+    card.onclick = () => openDay(di);
+    grid.appendChild(card);
+  });
+}
+
+function openDay(di) {
+  currentDayIdx = di;
+  const wk = WEEKS[currentWeek];
+  const d = wk.days[di];
+  const done = isDone(currentWeek, di);
+
+  document.getElementById('detail-day-num').textContent = `DAY ${d.day} · ${wk.theme.split(':')[0]}`;
+  document.getElementById('detail-day-num').style.color = wk.accent;
+  document.getElementById('detail-focus').textContent = d.focus;
+  document.getElementById('detail-sub').textContent = d.rest ? 'ACTIVE RECOVERY — TAKE IT EASY' : '';
+  document.getElementById('detail-icon').textContent = d.rest ? '🛡' : '⚡';
+  document.getElementById('detail-type').textContent = d.rest ? 'REST' : 'ACTIVE';
+  document.getElementById('detail-header').style.borderColor = wk.accent;
+  document.getElementById('detail-badge').style.borderColor = d.rest ? '#334155' : wk.accent;
+  document.getElementById('detail-badge').style.color = d.rest ? '#64748b' : wk.light;
+
+  const list = document.getElementById('exercise-list');
+  list.innerHTML = '';
+  d.exs.forEach(ex => {
+    const card = document.createElement('div');
+    card.className = 'ex-card' + (ex.amrapHeader?' amrap-header':'') + (ex.amrapItem?' amrap-item':'');
+    card.style.borderLeftColor = ex.amrapHeader ? '#f59e0b' : ex.amrapItem ? '#1a2a20' : wk.accent;
+    card.innerHTML = `
+      <div class="ex-left">
+        <span class="ex-icon">${ex.icon}</span>
+        <div>
+          <div class="ex-name">${ex.name}</div>
+          ${ex.tip ? `<div class="ex-tip">→ ${ex.tip}</div>` : ''}
+        </div>
+      </div>
+      ${ex.sets !== '—' ? `
+      <div class="ex-right">
+        <div class="ex-sets" style="color:${wk.light}">${ex.sets} × ${ex.reps}</div>
+        <div class="ex-rest">REST ${ex.rest}</div>
+      </div>` : `<div class="ex-right"><div class="ex-sets" style="color:${wk.light};font-size:11px">${ex.reps}</div></div>`}
+    `;
+    list.appendChild(card);
+  });
+
+  const btn = document.getElementById('complete-btn');
+  if(done) {
+    btn.textContent = '✓ DONE — TAP TO UNDO';
+    btn.className = 'done';
+    btn.style.background = '#0d1829';
+    btn.style.color = '#64748b';
+    btn.style.borderColor = '#1a2a40';
+  } else {
+    btn.textContent = '★ MARK DAY COMPLETE ★';
+    btn.className = '';
+    btn.style.background = `linear-gradient(135deg,${wk.accent},${wk.light})`;
+    btn.style.color = '#fff';
+    btn.style.borderColor = wk.accent;
+  }
+
+  document.getElementById('day-grid').style.display = 'none';
+  document.getElementById('week-header').style.display = 'none';
+  document.getElementById('day-detail').style.display = 'block';
+  document.getElementById('day-detail').classList.add('fade-in');
+  window.scrollTo(0,0);
+}
+
+function showGrid() {
+  document.getElementById('day-grid').style.display = 'grid';
+  document.getElementById('week-header').style.display = 'flex';
+  document.getElementById('day-detail').style.display = 'none';
+  document.getElementById('day-grid').classList.add('fade-in');
+  window.scrollTo(0,0);
+}
+
+function toggleComplete() {
+  const key = `${currentWeek}-${currentDayIdx}`;
+  const idx = completed.indexOf(key);
+  if(idx === -1) {
+    completed.push(key);
+    document.getElementById('complete-btn').classList.add('pulse');
+    setTimeout(() => document.getElementById('complete-btn').classList.remove('pulse'), 400);
+  } else {
+    completed.splice(idx,1);
+  }
+  saveCompleted();
+  updateProgress();
+  renderGrid();
+  openDay(currentDayIdx); // refresh button state
+}
+
+// Init
+selectWeek(0);
+updateProgress();
+</script>
+</body>
+</html>
